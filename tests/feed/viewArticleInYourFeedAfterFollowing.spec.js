@@ -1,0 +1,31 @@
+import { test } from '../_fixtures/fixtures';
+import { HomePage } from '../../src/ui/pages/HomePage';
+import { ProfilePage } from '../../src/ui/pages/ProfilePage';
+import { createArticle } from '../../src/ui/actions/articles/createArticle';
+import { signUpUser } from '../../src/ui/actions/auth/signUpUser';
+
+test.beforeEach(async ({ page1, page2, user1, user2 }) => {
+  await signUpUser(page1, user1);
+  await signUpUser(page2, user2);
+
+  const profilePage = new ProfilePage(page2);
+
+  await profilePage.open(user1.username);
+  await profilePage.clickFollowButton(user1.username);
+  await profilePage.assertUnfollowButtonIsVisible(user1.username);
+});
+
+test(`See other user's new article in 'Your Feed' after following`, async ({
+  page1,
+  page2,
+  articleWithoutTags,
+}) => {
+  await createArticle(page1, articleWithoutTags);
+
+  const homePage = new HomePage(page2);
+
+  await homePage.open();
+  await homePage.clickYourFeedTab();
+  await homePage.assertFeedHasArticlesCount(1);
+  await homePage.assertArticleIsVisibleInFeed(articleWithoutTags.title);
+});

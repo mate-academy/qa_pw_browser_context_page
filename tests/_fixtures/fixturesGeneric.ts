@@ -1,18 +1,21 @@
-import { test as base } from '@playwright/test';
+import { test as base, Page } from '@playwright/test';
 import { Logger } from '../../src/common/logger/Logger';
 import { generateNewUserData } from '../../src/common/testData/generateNewUserData';
+import { generateNewPassword } from '../../src/common/testData/generateNewPassword';
+import { User } from './fixtureTypes';
 
 export const test = base.extend<
   {
-    page1;
-    page2;
-    user;
-    user1;
-    user2;
-    infoTestLog;
+    page1: Page;
+    page2: Page;
+    user: User;
+    user1: User;
+    user2: User;
+    newPassword: string;
+    infoTestLog: string;
   },
   {
-    logger;
+    logger: Logger;
   }
 >({
   page1: async ({ page }, use) => {
@@ -23,6 +26,8 @@ export const test = base.extend<
     const page2 = await context.newPage();
 
     await use(page2);
+
+    await context.close();
   },
   user: async ({ logger }, use) => {
     const user = generateNewUserData(logger);
@@ -36,6 +41,11 @@ export const test = base.extend<
     const user2 = generateNewUserData(logger);
 
     await use(user2);
+  },
+  newPassword: async ({ logger }, use) => {
+    const newPassword = generateNewPassword(logger);
+
+    await use(newPassword);
   },
   logger: [
     async ({}, use) => {
