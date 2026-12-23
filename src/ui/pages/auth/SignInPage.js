@@ -7,6 +7,7 @@ export class SignInPage {
     this.passwordField = page.getByPlaceholder('Password');
     this.signInButton = page.getByRole('button', { name: 'Sign in' });
     this.errorMessage = page.getByRole('list').nth(1);
+    this.homeButton = page.getByRole('link', { name: 'Home' });
   }
 
   async open() {
@@ -36,6 +37,12 @@ export class SignInPage {
   async assertErrorMessageContainsText(messageText) {
     await test.step(`Assert the '${messageText}' error is shown`, async () => {
       await expect(this.errorMessage).toContainText(messageText);
+    });
+  }
+
+  async clickHomeButton() {
+    await test.step(`Click the 'Home' button`, async () => {
+      await this.homeButton.click();
     });
   }
 }
